@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BrainGuard — Android app untuk kontrol brainrot behavior. Shared limits, punishment UX, cooldown system. Demo interaktif." />
+  <title>BrainGuard — Take Back Your Focus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Background particles -->
+  <div class="bg-particles" id="bgParticles"></div>
+  <div class="noise-overlay"></div>
+
+  <!-- NAV -->
+  <nav class="nav" id="nav">
+    <div class="nav-inner">
+      <div class="nav-logo">
+        <span class="logo-icon">🧠</span>
+        <span class="logo-text">BrainGuard</span>
+      </div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#flow">How It Works</a>
+        <a href="#demo">Demo</a>
+        <a href="#build">Build Guide</a>
+      </div>
+      <a href="#build" class="nav-cta">Get Started</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        Android App · Open Source
+      </div>
+      <h1 class="hero-title">
+        Hapus <span class="gradient-text">kebiasaan</span><br />
+        brainrot-mu<br />
+        untuk selamanya
+      </h1>
+      <p class="hero-subtitle">
+        BrainGuard menggunakan <strong>shared time limits</strong> dan <strong>friction UX</strong>
+        — bukan sekadar block — untuk mengubah behavior secara nyata.
+        30 menit limit, habis ya habis.
+      </p>
+      <div class="hero-actions">
+        <a href="#demo" class="btn-primary">Lihat Demo Interaktif</a>
+        <a href="#build" class="btn-ghost">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          Build Guide
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-num">30m</span>
+          <span class="stat-label">Fixed Daily Limit</span>
+        </div>
+        <div class="stat-div"></div>
+        <div class="stat">
+          <span class="stat-num">5+</span>
+          <span class="stat-label">Permissions Required</span>
+        </div>
+        <div class="stat-div"></div>
+        <div class="stat">
+          <span class="stat-num">0</span>
+          <span class="stat-label">Easy Exits</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="phone-container">
+        <div class="phone-glow"></div>
+        <div class="phone-frame" id="phoneFrame">
+          <!-- Phone Screen - changes with state -->
+          <div class="phone-screen" id="phoneScreen">
+            <div class="screen-state state-normal active" id="stateNormal">
+              <div class="status-bar">
+                <span>9:41</span>
+                <div class="status-icons">
+                  <span>●●●</span>
+                  <span>WiFi</span>
+                  <span>🔋</span>
+                </div>
+              </div>
+              <div class="app-content">
+                <div class="app-header">
+                  <div class="app-logo-small">🧠</div>
+                  <span>BrainGuard</span>
+                </div>
+                <div class="usage-ring-container">
+                  <svg class="usage-ring" viewBox="0 0 120 120">
+                    <circle class="ring-bg" cx="60" cy="60" r="50" />
+                    <circle class="ring-progress ring-green" cx="60" cy="60" r="50" id="ringProgress"
+                      stroke-dasharray="314" stroke-dashoffset="200" />
+                  </svg>
+                  <div class="ring-center">
+                    <span class="ring-time" id="ringTime">18:32</span>
+                    <span class="ring-label">tersisa</span>
+                  </div>
+                </div>
+                <div class="app-info-row">
+                  <span class="info-tag green">● Normal</span>
+                  <span class="info-text">TikTok · Instagram · YouTube</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="screen-state state-warning" id="stateWarning">
+              <div class="warning-overlay-screen">
+                <div class="warn-icon">⚠️</div>
+                <div class="warn-title">Sisa Waktu</div>
+                <div class="warn-time" id="warnTime">5:48</div>
+                <div class="warn-bar">
+                  <div class="warn-bar-fill" style="width:80%"></div>
+                </div>
+                <div class="warn-text">80% limit terpakai</div>
+              </div>
+            </div>
+
+            <div class="screen-state state-limit" id="stateLimit">
+              <div class="limit-screen">
+                <div class="limit-icon">🔴</div>
+                <div class="limit-title">Limit Tercapai</div>
+                <div class="limit-sub">Semua app ditutup</div>
+                <div class="vibrate-visual">
+                  <div class="vibe-dot"></div>
+                  <div class="vibe-dot"></div>
+                  <div class="vibe-dot"></div>
+                  <span>Vibrating...</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="screen-state state-overlay" id="stateOverlay">
+              <div class="punishment-overlay">
+                <div class="blurred-bg"></div>
+                <div class="overlay-glass">
+                  <div class="overlay-emoji">🧠</div>
+                  <div class="overlay-msg">Fokusmu lebih penting<br/>dari scroll ini</div>
+                  <div class="overlay-countdown" id="overlayCountdown">
+                    <svg class="cd-ring" viewBox="0 0 80 80">
+                      <circle class="cd-ring-bg" cx="40" cy="40" r="32"/>
+                      <circle class="cd-ring-progress" cx="40" cy="40" r="32"
+                        stroke-dasharray="201" stroke-dashoffset="0" id="cdRing"/>
+                    </svg>
+                    <span class="cd-time" id="cdTime">14:59</span>
+                  </div>
+                  <div class="overlay-hint">cooldown berjalan…</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="screen-state state-cooldown" id="stateCooldown">
+              <div class="cooldown-screen">
+                <div class="cd-icon">🌿</div>
+                <div class="cd-title">Cooldown Selesai</div>
+                <div class="cd-sub">Semua app direset</div>
+                <div class="cd-badge green-badge">✓ Siap digunakan lagi</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="section-label">Fitur Utama</div>
+      <h2 class="section-title">Dirancang untuk <span class="gradient-text">mengubah behavior</span></h2>
+      <p class="section-sub">Bukan sekadar aplikasi screen time biasa. BrainGuard menggunakan UX friction yang menyebabkan ketidaknyamanan nyata.</p>
+
+      <div class="features-grid">
+        <div class="feature-card card-green">
+          <div class="feat-icon">⏱️</div>
+          <h3>Shared 30-Min Limit</h3>
+          <p>Semua app dalam grup (TikTok, Instagram, YouTube) berbagi satu pool waktu 30 menit. Bukan per-app — total.</p>
+          <div class="feat-tag">Fixed · Tidak bisa diubah</div>
+        </div>
+
+        <div class="feature-card card-yellow">
+          <div class="feat-icon">😰</div>
+          <h3>Punishment UX</h3>
+          <p>Saat re-entry setelah limit: blur, freeze scroll, teks motivasi, countdown real-time. Tidak nyaman tapi tidak bloking total.</p>
+          <div class="feat-tag">Friction · Bukan block</div>
+        </div>
+
+        <div class="feature-card card-red">
+          <div class="feat-icon">🔄</div>
+          <h3>Cooldown System</h3>
+          <p>Setelah limit → semua app kena cooldown 15–60 menit. Selama cooldown, setiap buka app kena overlay punishment.</p>
+          <div class="feat-tag">15–60 menit · Configurable</div>
+        </div>
+
+        <div class="feature-card card-blue">
+          <div class="feat-icon">♿</div>
+          <h3>Accessibility-Powered</h3>
+          <p>Menggunakan Android Accessibility Service untuk deteksi app secara real-time dan force-close saat limit tercapai.</p>
+          <div class="feat-tag">System-Level · Tidak bisa bypass mudah</div>
+        </div>
+
+        <div class="feature-card card-purple">
+          <div class="feat-icon">🎵</div>
+          <h3>Vibration + Sound</h3>
+          <p>Efek fisik saat warning (80%) dan limit. Import custom sound via Google Files / SAF. Toggle per preferensi.</p>
+          <div class="feat-tag">Configurable · SAF Import</div>
+        </div>
+
+        <div class="feature-card card-glass">
+          <div class="feat-icon">🎨</div>
+          <h3>Liquid Glass UI</h3>
+          <p>Dark/Light mode dengan estetika premium. State-based color system: hijau → kuning → merah sesuai usage level.</p>
+          <div class="feat-tag">Dark · Light · Glass</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- USER FLOW -->
+  <section class="flow-section" id="flow">
+    <div class="container">
+      <div class="section-label">User Flow</div>
+      <h2 class="section-title">Bagaimana cara kerjanya</h2>
+
+      <div class="flow-timeline">
+        <div class="flow-step" data-step="1">
+          <div class="step-connector"></div>
+          <div class="step-dot dot-green">1</div>
+          <div class="step-content">
+            <h3>Setup</h3>
+            <p>Grant Usage Access, Accessibility, Overlay. Set cooldown 15–60 menit, toggle vibration & sound.</p>
+            <div class="step-tags">
+              <span class="tag">Permissions</span>
+              <span class="tag">One-time</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-step" data-step="2">
+          <div class="step-connector"></div>
+          <div class="step-dot dot-green">2</div>
+          <div class="step-content">
+            <h3>Normal Usage</h3>
+            <p>User pakai app dalam grup → Accessibility Service tracking real-time. Timer berjalan di background.</p>
+            <div class="step-tags">
+              <span class="tag">Tracking</span>
+              <span class="tag">Background</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-step" data-step="3">
+          <div class="step-connector"></div>
+          <div class="step-dot dot-yellow">3</div>
+          <div class="step-content">
+            <h3>Warning (80%)</h3>
+            <p>Popup muncul: "Sisa waktu X menit." Vibrate ringan. App masih bisa digunakan.</p>
+            <div class="step-tags">
+              <span class="tag">Alert</span>
+              <span class="tag">Vibration</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-step" data-step="4">
+          <div class="step-connector"></div>
+          <div class="step-dot dot-red">4</div>
+          <div class="step-content">
+            <h3>Limit Reached (30 menit)</h3>
+            <p>Popup + vibration/sound kuat. App force-closed oleh Accessibility Service. Cooldown dimulai.</p>
+            <div class="step-tags">
+              <span class="tag">Force Close</span>
+              <span class="tag">Cooldown Start</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-step" data-step="5">
+          <div class="step-connector"></div>
+          <div class="step-dot dot-red">5</div>
+          <div class="step-content">
+            <h3>Re-entry → Overlay</h3>
+            <p>User buka app selama cooldown → Overlay glass muncul dengan countdown real-time. Scroll freeze + blur.</p>
+            <div class="step-tags">
+              <span class="tag">Punishment</span>
+              <span class="tag">UX Friction</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-step" data-step="6">
+          <div class="step-connector"></div>
+          <div class="step-dot dot-green">6</div>
+          <div class="step-content">
+            <h3>Reset</h3>
+            <p>Setelah cooldown selesai → semua app normal lagi. Limit counter direset ke 0.</p>
+            <div class="step-tags">
+              <span class="tag">Auto-reset</span>
+              <span class="tag">Clean state</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE DEMO -->
+  <section class="demo-section" id="demo">
+    <div class="container">
+      <div class="section-label">Demo Interaktif</div>
+      <h2 class="section-title">Simulasi semua <span class="gradient-text">state</span></h2>
+      <p class="section-sub">Klik tombol di bawah untuk berpindah antar state seperti pengalaman nyata di Android.</p>
+
+      <div class="demo-layout">
+        <div class="demo-phone-wrap">
+          <div class="demo-phone">
+            <div class="demo-screen" id="demoScreen">
+
+              <!-- STATE: NORMAL -->
+              <div class="demo-state ds-normal active" id="dsNormal">
+                <div class="ds-header">
+                  <span class="ds-time-badge green-time">🟢 Normal</span>
+                </div>
+                <div class="ds-ring-wrap">
+                  <svg viewBox="0 0 100 100" class="ds-ring-svg">
+                    <circle class="ds-ring-bg" cx="50" cy="50" r="40"/>
+                    <circle class="ds-ring-fill green-ring" cx="50" cy="50" r="40"
+                      stroke-dasharray="251" stroke-dashoffset="200" id="demoRingFill"/>
+                  </svg>
+                  <div class="ds-ring-center">
+                    <div class="ds-big-time" id="demoMainTime">18:32</div>
+                    <div class="ds-small-label">sisa hari ini</div>
+                  </div>
+                </div>
+                <div class="ds-app-row">
+                  <div class="ds-app-chip">TikTok</div>
+                  <div class="ds-app-chip">Instagram</div>
+                  <div class="ds-app-chip">YouTube</div>
+                </div>
+              </div>
+
+              <!-- STATE: WARNING -->
+              <div class="demo-state ds-warning" id="dsWarning">
+                <div class="ds-overlay-warn">
+                  <div class="warn-pulse">⚠️</div>
+                  <div class="warn-heading">Sisa Waktu!</div>
+                  <div class="warn-time-big" id="demoWarnTime">5:48</div>
+                  <div class="warn-prog-wrap">
+                    <div class="warn-prog-bar">
+                      <div class="warn-prog-fill" style="width:80%"></div>
+                    </div>
+                    <span class="warn-pct">80%</span>
+                  </div>
+                  <p class="warn-note">App masih aktif. Silakan selesaikan.</p>
+                </div>
+              </div>
+
+              <!-- STATE: LIMIT -->
+              <div class="demo-state ds-limit" id="dsLimit">
+                <div class="ds-limit-view">
+                  <div class="limit-big-icon">⛔</div>
+                  <div class="limit-heading">Limit Tercapai</div>
+                  <div class="limit-detail">30 menit habis</div>
+                  <div class="vibe-row">
+                    <div class="vibe-b"></div>
+                    <div class="vibe-b"></div>
+                    <div class="vibe-b"></div>
+                  </div>
+                  <div class="limit-note">App sedang ditutup paksa…</div>
+                </div>
+              </div>
+
+              <!-- STATE: OVERLAY -->
+              <div class="demo-state ds-overlay" id="dsOverlay">
+                <div class="ds-blurred-content">
+                  <div class="blur-scroll-line"></div>
+                  <div class="blur-scroll-line short"></div>
+                  <div class="blur-scroll-line"></div>
+                  <div class="blur-scroll-line short"></div>
+                </div>
+                <div class="ds-glass-overlay">
+                  <div class="glass-brain">🧠</div>
+                  <div class="glass-msg">Fokusmu lebih penting<br/>dari scroll ini</div>
+                  <div class="glass-cd-wrap">
+                    <svg viewBox="0 0 80 80" class="glass-ring">
+                      <circle class="gc-bg" cx="40" cy="40" r="30"/>
+                      <circle class="gc-fill" cx="40" cy="40" r="30"
+                        stroke-dasharray="188" stroke-dashoffset="0" id="demoGlassRing"/>
+                    </svg>
+                    <span class="glass-time" id="demoGlassTime">14:59</span>
+                  </div>
+                  <div class="glass-hint">cooldown aktif</div>
+                </div>
+              </div>
+
+              <!-- STATE: COOLDOWN DONE -->
+              <div class="demo-state ds-done" id="dsDone">
+                <div class="done-content">
+                  <div class="done-icon">🌿</div>
+                  <div class="done-heading">Cooldown Selesai</div>
+                  <div class="done-sub">App group direset</div>
+                  <div class="done-badge">✓ Siap digunakan besok</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-controls">
+          <div class="demo-ctrl-label">Pilih State:</div>
+          <div class="state-buttons">
+            <button class="state-btn active" id="btnNormal" onclick="switchState('normal')">
+              <span class="sb-dot green-dot"></span>
+              Normal
+            </button>
+            <button class="state-btn" id="btnWarning" onclick="switchState('warning')">
+              <span class="sb-dot yellow-dot"></span>
+              Warning (80%)
+            </button>
+            <button class="state-btn" id="btnLimit" onclick="switchState('limit')">
+              <span class="sb-dot red-dot"></span>
+              Limit Reached
+            </button>
+            <button class="state-btn" id="btnOverlay" onclick="switchState('overlay')">
+              <span class="sb-dot red-dot"></span>
+              Re-entry Overlay
+            </button>
+            <button class="state-btn" id="btnDone" onclick="switchState('done')">
+              <span class="sb-dot green-dot"></span>
+              Cooldown Selesai
+            </button>
+          </div>
+
+          <div class="demo-desc-box" id="demoDesc">
+            <div class="dd-title">🟢 Normal State</div>
+            <div class="dd-body">User sedang menggunakan app dalam grup. Timer berjalan. Accessibility Service aktif di background. Ring hijau menunjukkan sisa waktu hari ini.</div>
+          </div>
+
+          <div class="demo-ctrl-label" style="margin-top:1.5rem">Simulasi Countdown:</div>
+          <div class="cd-sim-wrap">
+            <button class="cd-btn" id="cdSimBtn" onclick="toggleCdSim()">▶ Jalankan Countdown</button>
+            <div class="cd-sim-display" id="cdSimDisplay">
+              <span id="cdSimTime">29:59</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERMISSIONS -->
+  <section class="permissions-section" id="permissions">
+    <div class="container">
+      <div class="section-label">Permissions</div>
+      <h2 class="section-title">Akses yang dibutuhkan</h2>
+      <div class="perms-grid">
+        <div class="perm-card">
+          <div class="perm-icon">📊</div>
+          <div class="perm-name">PACKAGE_USAGE_STATS</div>
+          <div class="perm-desc">Melacak waktu penggunaan setiap app dalam grup. Butuh grant manual di Settings > Special App Access.</div>
+          <div class="perm-badge critical">Wajib</div>
+        </div>
+        <div class="perm-card">
+          <div class="perm-icon">♿</div>
+          <div class="perm-name">BIND_ACCESSIBILITY_SERVICE</div>
+          <div class="perm-desc">Deteksi app yang sedang berjalan real-time dan force-close saat limit tercapai.</div>
+          <div class="perm-badge critical">Wajib</div>
+        </div>
+        <div class="perm-card">
+          <div class="perm-icon">🪟</div>
+          <div class="perm-name">SYSTEM_ALERT_WINDOW</div>
+          <div class="perm-desc">Menampilkan overlay di atas semua app saat re-entry cooldown.</div>
+          <div class="perm-badge critical">Wajib</div>
+        </div>
+        <div class="perm-card">
+          <div class="perm-icon">📳</div>
+          <div class="perm-name">VIBRATE</div>
+          <div class="perm-desc">Efek getaran saat warning dan limit tercapai sebagai punishment fisik.</div>
+          <div class="perm-badge optional">Opsional</div>
+        </div>
+        <div class="perm-card">
+          <div class="perm-icon">⚙️</div>
+          <div class="perm-name">FOREGROUND_SERVICE</div>
+          <div class="perm-desc">Menjaga tracking service tetap aktif di background dan notifikasi permanen.</div>
+          <div class="perm-badge critical">Wajib</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUILD GUIDE -->
+  <section class="build-section" id="build">
+    <div class="container">
+      <div class="section-label">Build & Testing</div>
+      <h2 class="section-title">Cara build dan test <span class="gradient-text">BrainGuard</span></h2>
+
+      <div class="build-tabs">
+        <button class="build-tab active" id="tabBuild" onclick="switchTab('build')">Build Guide</button>
+        <button class="build-tab" id="tabTest" onclick="switchTab('test')">Testing Guide</button>
+        <button class="build-tab" id="tabADB" onclick="switchTab('adb')">ADB Commands</button>
+      </div>
+
+      <div class="build-content" id="buildContent">
+
+        <!-- BUILD TAB -->
+        <div class="tab-panel active" id="panelBuild">
+          <div class="build-steps">
+            <div class="build-step">
+              <div class="bs-num">01</div>
+              <div class="bs-body">
+                <h3>Prerequisites</h3>
+                <div class="code-block">
+                  <pre>• Android Studio Hedgehog (2023.1.1) atau lebih baru
+• JDK 17 (bundled dengan Android Studio)
+• Android SDK 34 (API 34, Android 14)
+• Minimal SDK: 26 (Android 8.0 Oreo)
+• Gradle 8.4+</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="build-step">
+              <div class="bs-num">02</div>
+              <div class="bs-body">
+                <h3>Clone & Open Project</h3>
+                <div class="code-block">
+                  <div class="cb-lang">bash</div>
+                  <pre>git clone https://github.com/youruser/BrainGuard.git
+cd BrainGuard
+
+# Buka di Android Studio:
+# File → Open → pilih folder BrainGuard/</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="build-step">
+              <div class="bs-num">03</div>
+              <div class="bs-body">
+                <h3>Sync Gradle</h3>
+                <div class="code-block">
+                  <div class="cb-lang">bash</div>
+                  <pre># Di Android Studio: klik "Sync Now" di banner notifikasi Gradle
+# Atau via terminal:
+./gradlew sync
+
+# Tunggu hingga BUILD SUCCESSFUL</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="build-step">
+              <div class="bs-num">04</div>
+              <div class="bs-body">
+                <h3>Build Debug APK</h3>
+                <div class="code-block">
+                  <div class="cb-lang">bash</div>
+                  <pre># Via terminal (PowerShell/CMD):
+./gradlew assembleDebug
+
+# Output APK:
+# app/build/outputs/apk/debug/app-debug.apk
+
+# Build Release (butuh signing):
+./gradlew assembleRelease</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="build-step">
+              <div class="bs-num">05</div>
+              <div class="bs-body">
+                <h3>Install ke Device / Emulator</h3>
+                <div class="code-block">
+                  <div class="cb-lang">bash</div>
+                  <pre># Via ADB (USB debugging harus aktif):
+adb install app/build/outputs/apk/debug/app-debug.apk
+
+# Atau via Android Studio: Run → Run 'app'
+# Tekan Shift+F10 (Windows) / Ctrl+R (Mac)
+
+# Recommended: Gunakan device fisik (bukan emulator)
+# Emulator tidak mendukung Usage Stats + Accessibility fully</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="build-step">
+              <div class="bs-num">06</div>
+              <div class="bs-body">
+                <h3>Grant Permissions Manual</h3>
+                <div class="code-block">
+                  <div class="cb-lang">adb</div>
+                  <pre># Usage Access (tidak bisa via ADB, harus manual):
+adb shell am start -a android.settings.USAGE_ACCESS_SETTINGS
+
+# Overlay Permission:
+adb shell appops set com.brainguard SYSTEM_ALERT_WINDOW allow
+
+# Accessibility (harus manual di Settings):
+# Settings → Accessibility → Installed Apps → BrainGuard → Enable</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TEST TAB -->
+        <div class="tab-panel" id="panelTest">
+          <div class="build-steps">
+            <div class="build-step">
+              <div class="bs-num">T1</div>
+              <div class="bs-body">
+                <h3>Unit Tests</h3>
+                <div class="code-block">
+                  <div class="cb-lang">bash</div>
+                  <pre># Jalankan semua unit test:
+./gradlew test
+
+# Test spesifik:
+./gradlew test --tests "com.brainguard.UsageTrackerTest"
+
+# Dengan laporan HTML:
+./gradlew test --continue
+# Buka: app/build/reports/tests/testDebugUnitTest/index.html</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="build-step">
+              <div class="bs-num">T2</div>
+              <div class="bs-body">
+                <h3>Instrumentation Tests (UI)</h3>
+                <div class="code-block">
+                  <div class="cb-lang">bash</div>
+                  <pre># Jalankan di connected device/emulator:
+./gradlew connectedAndroidTest
+
+# Test setup screen permissions flow:
+./gradlew connectedAndroidTest \
+  --tests "com.brainguard.SetupScreenTest"</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="build-step">
+              <div class="bs-num">T3</div>
+              <div class="bs-body">
+                <h3>Manual Test: Warning State (80%)</h3>
+                <div class="code-block">
+                  <div class="cb-lang">adb</div>
+                  <pre># Simulasi sudah pakai 24 menit (80% dari 30):
+adb shell content insert \
+  --uri content://com.brainguard.provider/usage \
+  --bind used_ms:i:1440000
+
+# Lalu buka TikTok/Instagram → warning popup harus muncul</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="build-step">
+              <div class="bs-num">T4</div>
+              <div class="bs-body">
+                <h3>Manual Test: Limit & Force Close</h3>
+                <div class="code-block">
+                  <div class="cb-lang">adb</div>
+                  <pre># Set limit sebagai reached:
+adb shell am broadcast \
+  -a com.brainguard.action.LIMIT_REACHED \
+  -p com.brainguard
+
+# Buka Instagram → harus force-closed oleh Accessibility Service
+# Cek log:
+adb logcat -s BrainGuardAccessibility:D</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="build-step">
+              <div class="bs-num">T5</div>
+              <div class="bs-body">
+                <h3>Manual Test: Overlay Punishment</h3>
+                <div class="code-block">
+                  <div class="cb-lang">adb</div>
+                  <pre># Set cooldown aktif:
+adb shell am broadcast \
+  -a com.brainguard.action.START_COOLDOWN \
+  --ei duration_minutes 15 \
+  -p com.brainguard
+
+# Buka salah satu app dalam grup
+# → Overlay kaca harus muncul dengan countdown
+# → Scroll harus freeze/delayed
+# → Teks "Fokusmu lebih penting dari scroll ini" harus terlihat</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADB TAB -->
+        <div class="tab-panel" id="panelADB">
+          <div class="build-steps">
+            <div class="build-step">
+              <div class="bs-num">⚡</div>
+              <div class="bs-body">
+                <h3>Cheatsheet ADB Lengkap</h3>
+                <div class="code-block">
+                  <div class="cb-lang">adb</div>
+                  <pre># ─── INSTALL & LAUNCH ─────────────────────────────
+adb install -r app-debug.apk
+adb shell monkey -p com.brainguard 1
+
+# ─── PERMISSIONS ──────────────────────────────────
+adb shell appops set com.brainguard SYSTEM_ALERT_WINDOW allow
+adb shell pm grant com.brainguard android.permission.VIBRATE
+adb shell am start -a android.settings.USAGE_ACCESS_SETTINGS
+adb shell am start -a android.settings.ACCESSIBILITY_SETTINGS
+
+# ─── LOGS ─────────────────────────────────────────
+adb logcat -s BrainGuard:V          # semua log BrainGuard
+adb logcat -s BrainGuardOverlay:D   # overlay logs
+adb logcat -s UsageTracker:D        # usage tracking logs
+
+# ─── SIMULATE STATES ──────────────────────────────
+# Trigger warning:
+adb shell am broadcast -a com.brainguard.action.WARN -p com.brainguard
+
+# Trigger limit reached:
+adb shell am broadcast -a com.brainguard.action.LIMIT_REACHED -p com.brainguard
+
+# Start cooldown (15 menit):
+adb shell am broadcast -a com.brainguard.action.START_COOLDOWN \
+  --ei duration_minutes 15 -p com.brainguard
+
+# Reset semua state:
+adb shell am broadcast -a com.brainguard.action.RESET -p com.brainguard
+
+# ─── INSPECT APP ──────────────────────────────────
+adb shell dumpsys package com.brainguard | grep -i "permission"
+adb shell dumpsys activity services com.brainguard
+adb shell dumpsys accessibility | grep -i brainguard
+
+# ─── UNINSTALL ────────────────────────────────────
+adb uninstall com.brainguard</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <span class="logo-icon">🧠</span>
+          <span class="logo-text">BrainGuard</span>
+        </div>
+        <p class="footer-desc">Mengubah behavior user: sadar → tidak nyaman → berhenti sendiri.</p>
+      </div>
+      <div class="footer-bottom">
+        <span>Built with AntiGravity · 2025</span>
+        <div class="footer-links">
+          <a href="#features">Features</a>
+          <a href="#demo">Demo</a>
+          <a href="#build">Build Guide</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
